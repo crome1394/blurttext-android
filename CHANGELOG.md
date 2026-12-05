@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7
+
+- Blocking a conversation works on Pixel and other stock Android phones. It failed with "no such column: archived", because stock Android has no way for an app to archive a thread, so the thread stayed in the inbox and unread. BlurtText now keeps its own list of archived conversations. Conversations archived on Samsung phones stay archived.
+- Archive, and archiving new texts from blocked numbers, work on those phones for the same reason.
+- Unarchiving from the computer inbox uses the same list.
+
 ## 0.1.6
 
 - The chosen app icon is used on the home screen, the recent-apps card, message and computer-inbox notification accents, and the computer inbox tab. Android's App info screen and the default-SMS chooser always show the original icon, because apps cannot change those.
