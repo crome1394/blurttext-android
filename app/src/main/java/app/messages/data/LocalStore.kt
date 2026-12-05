@@ -55,6 +55,7 @@ data class Persisted(
     val detailType: Boolean = true,
     val detailSim: Boolean = false,
     val pins: List<Long> = emptyList(),
+    val archived: List<Long> = emptyList(),
     val drafts: Map<String, String> = emptyMap(),
     val attachments: Map<String, String> = emptyMap(),
     val scheduled: List<ScheduledMessage> = emptyList(),

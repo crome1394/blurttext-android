@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -416,14 +417,26 @@ class MessagingRepository(
         ids: Collection<Long>,
         archived: Boolean,
     ) {
+        // AOSP's provider (Pixel) routes a thread update into the sms and pdu tables,
+        // which have no archived column, so the flag is kept in our own store. The
+        // provider write stays as a best effort for OEM providers (Samsung) that accept it.
+        runBlocking {
+            local.update { state ->
+                val set = state.archived.toMutableSet()
+                if (archived) set.addAll(ids) else set.removeAll(ids.toSet())
+                state.copy(archived = set.toList())
+            }
+        }
         val values = ContentValues().apply { put("archived", if (archived) 1 else 0) }
         for (id in ids) {
-            context.contentResolver.update(
-                ContentUris.withAppendedId(Telephony.Threads.CONTENT_URI, id),
-                values,
-                null,
-                null,
-            )
+            attempt {
+                context.contentResolver.update(
+                    ContentUris.withAppendedId(Telephony.Threads.CONTENT_URI, id),
+                    values,
+                    null,
+                    null,
+                )
+            }
         }
         ping()
     }
@@ -1391,6 +1404,7 @@ class MessagingRepository(
         return attempt {
             val persisted = local.snapshot
             val pins = persisted.pins.toSet()
+            val archivedIds = persisted.archived.toSet()
             val mmsThreads = latestMmsThreads()
             val names = names()
             val region = PhoneNumbers.defaultRegion(context)
@@ -1445,7 +1459,7 @@ class MessagingRepository(
                             snippet = inboxSnippet(rawSnippet, hasAttachment, latest.body, latest.media),
                             timestamp = if (dateIndex >= 0) cursor.getLong(dateIndex) else 0L,
                             unread = unread[id] ?: 0,
-                            archived = archivedIndex >= 0 && cursor.getInt(archivedIndex) == 1,
+                            archived = id in archivedIds || (archivedIndex >= 0 && cursor.getInt(archivedIndex) == 1),
                             pinned = id in pins,
                             draft = draft,
                             photoUri = addresses.firstNotNullOfOrNull { lookup(names, it, region)?.photo },
