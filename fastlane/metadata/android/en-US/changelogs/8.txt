@@ -1,0 +1,3 @@
+- Blocking a conversation works on Pixel and other stock Android phones (it failed with "no such column: archived").
+- Archive, and archiving texts from blocked numbers, work on those phones too.
+- Unarchiving from the computer inbox uses the same list.
