@@ -239,6 +239,17 @@ class MessagingRepository(
     ): Long {
         val bytes = attachmentPath?.let { path -> File(path).takeIf { it.exists() }?.readBytes() }
         val mime = attachmentPath?.let { mimeForPath(it) }
+        return sendBytes(addresses, body, bytes, mime, subId)
+    }
+
+    /** The composer's send, also used by the computer inbox so both treat groups alike. */
+    suspend fun sendBytes(
+        addresses: List<String>,
+        body: String,
+        bytes: ByteArray?,
+        mime: String?,
+        subId: Int?,
+    ): Long {
         val dest = replyAddresses(addresses)
         val thread = SendPipeline.send(context, dest, body, bytes, mime, subId, local.snapshot.deliveryReports)
         (context.applicationContext as? LanTextApp)?.sms?.emitRefresh()

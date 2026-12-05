@@ -169,6 +169,14 @@ class MessagesApp : LanTextApp() {
                 val id = threadId.toLongOrNull() ?: return
                 messaging.setArchived(listOf(id), archived)
             }
+
+            override suspend fun send(
+                recipients: List<String>,
+                body: String,
+                attachment: ByteArray?,
+                mime: String?,
+                subscriptionId: Int?,
+            ): Long = messaging.sendBytes(recipients, body, attachment, mime, subscriptionId)
         }
 
     private fun webMode(theme: String): String =
