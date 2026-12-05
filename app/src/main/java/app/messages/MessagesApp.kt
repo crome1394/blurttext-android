@@ -159,6 +159,16 @@ class MessagesApp : LanTextApp() {
                 }
                 ScheduleController.cancel(this@MessagesApp, id)
             }
+
+            override fun archived(): List<String> = local.snapshot.archived.map { it.toString() }
+
+            override fun setArchived(
+                threadId: String,
+                archived: Boolean,
+            ) {
+                val id = threadId.toLongOrNull() ?: return
+                messaging.setArchived(listOf(id), archived)
+            }
         }
 
     private fun webMode(theme: String): String =
