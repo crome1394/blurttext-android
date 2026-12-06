@@ -1,0 +1,3 @@
+- Group replies from the computer inbox reach the whole group as one MMS, like the phone.
+- Groups show as groups in the computer inbox, with every member listed.
+- Your own number is left out of group replies sent from the computer.

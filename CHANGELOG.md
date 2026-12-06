@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8
+
+- Replying to a group from the computer inbox reaches the whole group as one MMS, as it does on the phone. It used to see only the latest sender and send text to each person as a separate SMS.
+- Groups show as groups in the computer inbox, and the people panel lists every member instead of one number.
+- Computer-inbox sends use the phone's own sending code, so your number is left out of group replies.
+
 ## 0.1.7
 
 - Blocking a conversation works on Pixel and other stock Android phones. It failed with "no such column: archived", because stock Android has no way for an app to archive a thread, so the thread stayed in the inbox and unread. BlurtText now keeps its own list of archived conversations. Conversations archived on Samsung phones stay archived.

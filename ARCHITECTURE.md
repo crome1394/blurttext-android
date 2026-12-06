@@ -22,7 +22,7 @@ Jetpack Compose. `MessagesRoot` shows one main screen at a time. Settings and Ne
 | Settings | Appearance, swipe actions, SIM, block list, backup, computer inbox, permissions, about, in a card |
 | Archive, Blocked, Scheduled | The side lists |
 
-Settings and drafts are in DataStore (`messages-local`). Pins, scheduled sends, and the KLIPY key live there too. Messages themselves stay in Android's telephony provider.
+Settings and drafts are in DataStore (`messages-local`). Pins, scheduled sends, and the KLIPY key live there too. So does the archived list: stock Android (Pixel) has no archived flag an app can write, because a thread update lands on the sms and pdu tables. A thread the provider already marks archived, as Samsung's does, also counts as archived. Messages themselves stay in Android's telephony provider.
 
 `Theme.kt` builds every Material color role from a palette and picks or deepens text colors to reach 4.5:1 contrast. `ThemeContrastTest` checks all palettes in light and dark. Screens take colors from the theme, not fixed values.
 
@@ -73,7 +73,7 @@ There is no divider between rows. A contact photo stays in the avatar.
 
 ## Computer inbox
 
-The computer inbox is part of BlurtText. It binds on an allowed Wi-Fi network and serves the browser UI, which is also labeled BlurtText. The address is `https://blurttext.local` and the port (8743 unless it was changed). The numeric address on the phone still works. A new name issues a new certificate, so the browser warning appears again. The inbox list uses the phone's Group conversations setting. Sends from the browser go through the same telephony provider. The phone must be the default SMS app before it can write messages.
+The computer inbox is part of BlurtText. It binds on an allowed Wi-Fi network and serves the browser UI, which is also labeled BlurtText. The address is `https://blurttext.local` and the port (8743 unless it was changed). The numeric address on the phone still works. A new name issues a new certificate, so the browser warning appears again. The inbox list uses the phone's Group conversations setting. Each conversation lists every member of its thread, so a group shows as a group. A reply from the browser goes to the thread's members, and every browser send goes through `PhoneDesktop.send` into `MessagingRepository.sendBytes` and `SendPipeline`, the composer's own path: a group gets one MMS and this phone's number is left out. Archive and unarchive from the browser use the same archived list as the phone (`PhoneDesktop.archived` and `setArchived`). The phone must be the default SMS app before it can write messages.
 
 ## Build
 
