@@ -25,9 +25,9 @@ Repo: https://github.com/crome1394/blurttext-android.git
 Binaries: https://github.com/crome1394/blurttext-android/releases/download/v%v/blurttext-%v.apk
 
 Builds:
-  - versionName: 0.1.7
-    versionCode: 8
-    commit: a605efd266b2c7f18839e76a10471d02cdde929c
+  - versionName: 0.1.8
+    versionCode: 9
+    commit: 05c6d07b58497d4ab8a6bd32a7c34471365ff126
     subdir: app
     submodules: true
     gradle:
@@ -38,8 +38,8 @@ AllowedAPKSigningKeys: 86553f85b064710091bbf1df7e82a9c90ebb6dba310037bcf902d2144
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: app/build.gradle.kts|versionCode\s*=\s*(\d+)|.|versionName\s*=\s*"([^"]+)"
-CurrentVersion: 0.1.7
-CurrentVersionCode: 8
+CurrentVersion: 0.1.8
+CurrentVersionCode: 9
 
 AntiFeatures:
   NonFreeNet:
