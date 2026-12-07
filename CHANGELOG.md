@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.9
 
 - Texting a number from another app works again. Tapping the message button in a phone app (or any smsto: link) opened BlurtText, which then closed at once: reading a message body from a link like smsto:5550100 crashed it.
 

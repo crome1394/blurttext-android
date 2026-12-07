@@ -1,0 +1,1 @@
+- Texting a number from another app works again: the message button in a phone app (or any smsto: link) opened BlurtText, which then closed at once.
