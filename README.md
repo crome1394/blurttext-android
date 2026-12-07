@@ -1,8 +1,6 @@
-<div align="center">
-
-<img src="fastlane/metadata/android/en-US/images/icon.png" width="96" alt="BlurtText icon">
-
 # BlurtText
+
+<img src="fastlane/metadata/android/en-US/images/icon.png" width="96" align="right" alt="">
 
 An SMS and MMS app for Android with a private computer inbox on your own Wi-Fi.
 
@@ -13,8 +11,6 @@ An SMS and MMS app for Android with a private computer inbox on your own Wi-Fi.
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.1-7f52ff?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285f4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
 [![License: Apache 2.0](https://img.shields.io/github/license/crome1394/blurttext-android?color=bb9af7)](LICENSE)
-
-</div>
 
 Set BlurtText as your default texting app, then open `https://blurttext.local:8743` on a computer on the same Wi-Fi to read and reply from a real keyboard. No account, no cloud, and message bodies never leave your network.
 
