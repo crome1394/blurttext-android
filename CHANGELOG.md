@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Texting a number from another app works again. Tapping the message button in a phone app (or any smsto: link) opened BlurtText, which then closed at once: reading a message body from a link like smsto:5550100 crashed it.
+
 ## 0.1.8
 
 - Replying to a group from the computer inbox reaches the whole group as one MMS, as it does on the phone. It used to see only the latest sender and send text to each person as a separate SMS.

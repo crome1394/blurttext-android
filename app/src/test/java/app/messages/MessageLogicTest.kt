@@ -151,6 +151,16 @@ class MessageLogicTest {
     }
 
     @Test
+    fun smsLinkBodyIsReadFromOpaqueLinks() {
+        assertEquals(null, SendIntents.bodyParam("5550100123"))
+        assertEquals("Hi there", SendIntents.bodyParam("5550100123?body=Hi%20there"))
+        assertEquals("caf\u00e9 & more", SendIntents.bodyParam("5550100123?subject=x&BODY=caf%C3%A9%20%26%20more"))
+        assertEquals("", SendIntents.bodyParam("5550100123?body="))
+        assertEquals("1+1", SendIntents.bodyParam("5550100123?body=1+1"))
+        assertEquals(null, SendIntents.bodyParam(null))
+    }
+
+    @Test
     fun klipyPicksGifUnderMmsCap() {
         val hits =
             KlipyGifs.hitsFrom(
