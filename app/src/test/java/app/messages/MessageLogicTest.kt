@@ -28,6 +28,7 @@ import app.messages.data.composeStartText
 import app.messages.data.footerButtonDp
 import app.messages.data.footerGlyphDp
 import app.messages.data.formatMessageStamp
+import app.messages.data.formatThreadDivider
 import app.messages.data.formatThreadTitle
 import app.messages.data.formatTimestamp
 import app.messages.data.groupInbox
@@ -339,6 +340,17 @@ class MessageLogicTest {
         assertEquals(oct23Utc, tokyoSeed.dateUtcMillis)
         assertEquals(1, tokyoSeed.hour)
         assertEquals(5, tokyoSeed.minute)
+    }
+
+    @Test
+    fun threadDividerAlwaysShowsTheYear() {
+        val zone = java.time.ZoneId.of("UTC")
+        val at =
+            java.time.ZonedDateTime
+                .of(2026, 12, 16, 15, 4, 7, 0, zone)
+                .toInstant()
+                .toEpochMilli()
+        assertEquals("Wed, Dec 16, 2026, 3:04:07 PM", formatThreadDivider(at, zone))
     }
 
     @Test

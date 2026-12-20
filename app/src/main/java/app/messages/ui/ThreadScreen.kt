@@ -170,6 +170,7 @@ import app.messages.data.composeStartText
 import app.messages.data.draftKey
 import app.messages.data.formatFullStamp
 import app.messages.data.formatMessageStamp
+import app.messages.data.formatThreadDivider
 import app.messages.data.formatTimestamp
 import app.messages.data.messageCaption
 import app.messages.data.messageParty
@@ -622,7 +623,7 @@ fun ThreadScreen(
                         val previous = ascending.getOrNull(index - 1)?.first
                         if (previous == null || message.timestamp - previous.timestamp > 30 * 60 * 1000) {
                             Text(
-                                formatMessageStamp(message.timestamp),
+                                formatThreadDivider(message.timestamp),
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -145,6 +145,15 @@ fun formatMessageStamp(
     }
 }
 
+/** The line between messages in a conversation: always the weekday, full date with year, and time. */
+fun formatThreadDivider(
+    millis: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+): String {
+    if (millis <= 0L) return ""
+    return Instant.ofEpochMilli(millis).atZone(zone).format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy, h:mm:ss a"))
+}
+
 /** Day and clock the schedule picker opens on. The date is UTC midnight, which is how Material stores a calendar day. */
 data class SchedulePickerSeed(
     val dateUtcMillis: Long,
