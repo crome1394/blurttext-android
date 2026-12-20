@@ -345,6 +345,21 @@ fun ThreadScreen(
     }
 
     val threadTitle = conversation?.title ?: addresses.joinToString().ifBlank { "Conversation" }
+    var pendingConfirm by remember { mutableStateOf<PendingConfirm?>(null) }
+    val askArchive = {
+        pendingConfirm =
+            confirmArchive(1) {
+                vm.archive(setOf(threadId), true)
+                vm.pop()
+            }
+    }
+    val askDelete = {
+        pendingConfirm =
+            confirmDelete(1) {
+                vm.swipeDelete(threadId)
+                vm.pop()
+            }
+    }
     val dial = addresses.firstOrNull().orEmpty()
     var contactCard by remember { mutableStateOf<Pair<String, String>?>(null) }
     var contactGroup by remember { mutableStateOf(false) }
@@ -414,8 +429,7 @@ fun ThreadScreen(
                         }, leadingIcon = { Icon(Icons.Filled.Person, null) })
                         DropdownMenuItem(text = { Text("Archive") }, onClick = {
                             menu = false
-                            vm.archive(setOf(threadId), true)
-                            vm.pop()
+                            askArchive()
                         }, leadingIcon = { Icon(Icons.Filled.Archive, null) })
                         DropdownMenuItem(text = { Text("Mark unread") }, onClick = {
                             menu = false
@@ -424,9 +438,12 @@ fun ThreadScreen(
                         })
                         DropdownMenuItem(text = { Text("Block") }, onClick = {
                             menu = false
-                            addresses.forEach { vm.blockNumber(it) }
-                            vm.archive(setOf(threadId), true)
-                            vm.pop()
+                            pendingConfirm =
+                                confirmBlock(if (addresses.size == 1) threadTitle else "everyone in this group") {
+                                    addresses.forEach { vm.blockNumber(it) }
+                                    vm.archive(setOf(threadId), true)
+                                    vm.pop()
+                                }
                         }, leadingIcon = { Icon(Icons.Filled.Block, null) })
                         if (dial.isNotBlank()) {
                             DropdownMenuItem(text = { Text("Add contact") }, onClick = {
@@ -464,8 +481,7 @@ fun ThreadScreen(
                         }, leadingIcon = { Icon(Icons.Filled.Share, null) })
                         DropdownMenuItem(text = { Text("Delete conversation") }, onClick = {
                             menu = false
-                            vm.swipeDelete(threadId)
-                            vm.pop()
+                            askDelete()
                         }, leadingIcon = { Icon(Icons.Filled.Delete, null) })
                     }
                 },
@@ -508,14 +524,8 @@ fun ThreadScreen(
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = {
-                        vm.archive(setOf(threadId), true)
-                        vm.pop()
-                    }) { Icon(Icons.Filled.Archive, "Archive") }
-                    IconButton(onClick = {
-                        vm.swipeDelete(threadId)
-                        vm.pop()
-                    }) { Icon(Icons.Filled.Delete, "Delete") }
+                    IconButton(onClick = askArchive) { Icon(Icons.Filled.Archive, "Archive") }
+                    IconButton(onClick = askDelete) { Icon(Icons.Filled.Delete, "Delete") }
                     IconButton(onClick = {
                         vm.markUnread(setOf(threadId))
                         vm.pop()
@@ -744,6 +754,7 @@ fun ThreadScreen(
         )
     }
 
+    ConfirmActionDialog(pendingConfirm) { pendingConfirm = null }
     contactCard?.let { (title, number) ->
         AlertDialog(
             onDismissRequest = { contactCard = null },

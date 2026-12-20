@@ -150,7 +150,7 @@ fun InboxScreen(
     var searching by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var filterOpen by remember { mutableStateOf(false) }
-    var confirmBlock by remember { mutableStateOf(false) }
+    var pendingConfirm by remember { mutableStateOf<PendingConfirm?>(null) }
     val keyboard = LocalSoftwareKeyboardController.current
     val searchOpen = searching || query.isNotBlank()
     val unreadMessages = inbox.sumOf { it.unread }
@@ -248,12 +248,31 @@ fun InboxScreen(
 
     fun runRibbon(id: String) {
         when (id) {
-            "read" -> vm.markRead(selection)
-            "unread" -> vm.markUnread(selection)
-            "delete" -> vm.deleteSelection()
-            "block" -> confirmBlock = true
-            "archive" -> vm.archive(selection, true)
-            "pin" -> vm.pinSelection(selection, pinned = !unpinSelection)
+            "read" -> {
+                vm.markRead(selection)
+            }
+
+            "unread" -> {
+                vm.markUnread(selection)
+            }
+
+            "delete" -> {
+                pendingConfirm = confirmDelete(selection.size) { vm.deleteSelection() }
+            }
+
+            "block" -> {
+                pendingConfirm =
+                    confirmBlock(if (selection.size == 1) "this number" else "${selection.size} conversations") { vm.blockSelection() }
+            }
+
+            "archive" -> {
+                val ids = selection
+                pendingConfirm = confirmArchive(ids.size) { vm.archive(ids, true) }
+            }
+
+            "pin" -> {
+                vm.pinSelection(selection, pinned = !unpinSelection)
+            }
         }
     }
     BackHandler(enabled = filterOpen || selection.isNotEmpty() || searchOpen) {
@@ -521,7 +540,9 @@ fun InboxScreen(
                                         onPin = { vm.togglePin(conversation.threadId) },
                                         onUnread = { vm.swipeUnread(conversation.threadId) },
                                         onRead = { vm.markRead(setOf(conversation.threadId)) },
-                                        onDelete = { vm.swipeDelete(conversation.threadId) },
+                                        onDelete = {
+                                            pendingConfirm = confirmDelete(1) { vm.swipeDelete(conversation.threadId) }
+                                        },
                                     )
                                 }
                             }
@@ -532,20 +553,7 @@ fun InboxScreen(
         }
     }
 
-    if (confirmBlock) {
-        AlertDialog(
-            onDismissRequest = { confirmBlock = false },
-            title = { Text("Block selected numbers?") },
-            text = { Text("New texts from them are archived and not notified. You can unblock them later.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmBlock = false
-                    vm.blockSelection()
-                }) { Text("Block") }
-            },
-            dismissButton = { TextButton(onClick = { confirmBlock = false }) { Text("Cancel") } },
-        )
-    }
+    ConfirmActionDialog(pendingConfirm) { pendingConfirm = null }
     person?.let { card ->
         AlertDialog(
             onDismissRequest = { person = null },
