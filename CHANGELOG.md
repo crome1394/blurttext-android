@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.11
+
+- Switching conversations in the computer inbox is close to instant: recent conversations are kept in the browser tab's memory (never saved to disk) and the top of the inbox is fetched in the background, while the phone is still checked for changes each time.
+- The computer inbox's new-message button is called Compose again, now a compact filled button like Google Messages' Start chat.
+- Scrolling up in a conversation in the computer inbox is no longer undone when a message arrives.
+
 ## 0.1.10
 
 - Long-press a message for Select text, to copy just part of it, and for a row per password, login code, street address, email, phone number, and link in it, each with Copy and, where it fits, Open in maps, Call, Send email, or Open. Codes and passwords are copied as sensitive, so Android 13+ hides them in the paste preview.

@@ -1,0 +1,2 @@
+- Computer inbox: switching conversations is close to instant, and scrolling up is no longer undone when a message arrives.
+- Computer inbox: the new-message button is a compact Compose button.
