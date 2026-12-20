@@ -1175,7 +1175,8 @@ class MessagingRepository(
         if (learned.isNotEmpty()) rememberOwn(learned)
     }
 
-    private fun ownNumbers(): List<String> {
+    /** This phone's numbers: what the SIM reports plus ones learned from sent group texts. */
+    fun ownNumbers(): List<String> {
         val out = LinkedHashSet<String>()
         readStoredOwn().forEach { out += it }
         simOwnNumbers().forEach { out += it }

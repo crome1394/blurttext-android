@@ -164,6 +164,8 @@ class MessagesApp : LanTextApp() {
 
             override val canSchedule: Boolean get() = true
 
+            override fun ownNumbers(): List<String> = messaging.ownNumbers()
+
             override fun schedule(
                 recipients: List<String>,
                 body: String,
