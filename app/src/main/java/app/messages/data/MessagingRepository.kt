@@ -24,6 +24,7 @@ import androidx.core.content.FileProvider
 import app.lantext.LanTextApp
 import app.lantext.sms.displayMime
 import app.lantext.sms.echoStoredTimestamp
+import app.lantext.sms.isVisualVoicemailCommand
 import app.lantext.sms.mmsWireAddress
 import app.lantext.sms.orderEchoes
 import app.lantext.sms.partText
@@ -1438,6 +1439,9 @@ class MessagingRepository(
                 if (idIndex < 0) return@use
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idIndex)
+                    // A thread of only visual voicemail setup texts is the dialer talking to the carrier.
+                    val snippetNow = if (snippetIndex >= 0) cursor.getString(snippetIndex) else null
+                    if (isVisualVoicemailCommand(snippetNow) && onlyVoicemailCommands(id)) continue
                     val recipients = if (recipientIndex >= 0) cursor.getString(recipientIndex).orEmpty() else ""
                     var addresses = resolveRecipients(recipients)
                     if (addresses.isEmpty()) addresses = fallbackAddresses(id)
@@ -1706,6 +1710,36 @@ class MessagingRepository(
         }.getOrElse {
             null
         }
+
+    /** True when every text in the thread is a visual voicemail command and it has no picture messages. */
+    private fun onlyVoicemailCommands(threadId: Long): Boolean =
+        attempt {
+            val mms =
+                context.contentResolver
+                    .query(
+                        Telephony.Mms.CONTENT_URI,
+                        arrayOf(Telephony.Mms._ID),
+                        "${Telephony.Mms.THREAD_ID}=?",
+                        arrayOf(threadId.toString()),
+                        null,
+                    )?.use { it.count } ?: 0
+            if (mms > 0) return@attempt false
+            context.contentResolver
+                .query(
+                    Telephony.Sms.CONTENT_URI,
+                    arrayOf(Telephony.Sms.BODY),
+                    "${Telephony.Sms.THREAD_ID}=?",
+                    arrayOf(threadId.toString()),
+                    null,
+                )?.use { c ->
+                    var any = false
+                    while (c.moveToNext()) {
+                        if (!isVisualVoicemailCommand(c.getString(0))) return@use false
+                        any = true
+                    }
+                    any
+                } ?: false
+        }.getOrDefault(false)
 
     private val starterCache = java.util.concurrent.ConcurrentHashMap<Long, String>()
 
