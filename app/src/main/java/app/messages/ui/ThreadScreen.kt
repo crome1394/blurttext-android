@@ -161,10 +161,10 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.messages.data.ChatMessage
 import app.messages.data.Delivery
+import app.messages.data.MessageDetails
 import app.messages.data.MessageLinks
 import app.messages.data.ScheduledMessage
 import app.messages.data.SimLine
-import app.messages.data.VerificationCodes
 import app.messages.data.chosenSub
 import app.messages.data.composeStartText
 import app.messages.data.draftKey
@@ -217,6 +217,7 @@ fun ThreadScreen(
     val latestAttachment by rememberUpdatedState(attachment)
     var menu by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<ChatMessage?>(null) }
+    var selectingText by remember { mutableStateOf<String?>(null) }
     var preview by remember { mutableStateOf<Long?>(null) }
     var scheduling by remember { mutableStateOf(false) }
     var editingId by remember(threadId) { mutableStateOf<String?>(null) }
@@ -655,7 +656,7 @@ fun ThreadScreen(
                             onOpenLink = { openMessageLink(context, it) { vm.note(it) } },
                             onCopyCode = { code ->
                                 val copied = copyVerificationCode(context, code)
-                                vm.note(if (copied) "Code copied" else "Could not copy that code")
+                                vm.note(if (copied) "Copied" else "Could not copy that")
                             },
                             onOpenPart = { part, mime ->
                                 val uri = vm.stagePart(part, mime) ?: return@MessageBubble
@@ -672,13 +673,15 @@ fun ThreadScreen(
         }
     }
 
+    selectingText?.let { body -> SelectTextDialog(body) { selectingText = null } }
+
     selected?.let { message ->
         val marks = ascending.firstOrNull { it.first.key == message.key }?.second.orEmpty()
         AlertDialog(
             onDismissRequest = { selected = null },
             title = { Text(if (message.incoming) message.senderName else "You") },
             text = {
-                Column {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     TapbackRow(marks) { symbol, remove ->
                         val body = tapbackBody(message, symbol, remove)
                         selected = null
@@ -696,25 +699,24 @@ fun ThreadScreen(
                         vm.markUnread(setOf(threadId))
                         vm.pop()
                     }) { Text("Mark as unread") }
-                    CopyCodeButton(message.body) { code ->
-                        val copied = copyVerificationCode(context, code)
-                        vm.note(if (copied) "Code copied" else "Could not copy that code")
-                        selected = null
-                    }
-                    val links = MessageLinks.find(message.body)
-                    if (links.size == 1) {
+                    if (message.body.isNotBlank()) {
                         TextButton(onClick = {
-                            openMessageLink(context, links.first().url) { vm.note(it) }
+                            selectingText = message.body
                             selected = null
-                        }) { Text("Open link") }
-                    } else {
-                        links.take(4).forEach { link ->
-                            TextButton(onClick = {
-                                openMessageLink(context, link.url) { vm.note(it) }
-                                selected = null
-                            }) { Text("Open ${MessageLinks.host(link.url)}") }
-                        }
+                        }) { Text("Select text") }
                     }
+                    MessageDetailRows(
+                        body = message.body,
+                        onCopy = { detail ->
+                            val copied = copyToClipboard(context, detail.kind.label, detail.value, detail.kind.sensitive)
+                            vm.note(if (copied) "${detail.kind.label} copied" else "Could not copy that")
+                            selected = null
+                        },
+                        onOpen = { detail ->
+                            openDetail(context, detail) { vm.note(it) }
+                            selected = null
+                        },
+                    )
                 }
             },
             confirmButton = {
@@ -1958,21 +1960,22 @@ private fun CopyCodeButton(
     body: String,
     onCopy: (String) -> Unit,
 ) {
-    val code = VerificationCodes.find(body) ?: return
+    val detail =
+        remember(body) {
+            MessageDetails.find(body).firstOrNull { it.kind == MessageDetails.Kind.CODE || it.kind == MessageDetails.Kind.PASSWORD }
+        } ?: return
     TextButton(
-        onClick = { onCopy(code) },
+        onClick = { onCopy(detail.value) },
         contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp),
-    ) { Text("Copy code") }
+    ) { Text("Copy ${detail.kind.label.lowercase()}") }
 }
 
 private fun copyVerificationCode(
     context: android.content.Context,
     code: String,
 ): Boolean {
-    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return false
-    // A sensitive clip is hidden from the paste chip and from the app the code is pasted into.
-    val clip = ClipData.newPlainText("Verification code", code)
-    return runCatching { clipboard.setPrimaryClip(clip) }.isSuccess
+    // Marked sensitive, so the paste preview and keyboard suggestions hide it.
+    return copyToClipboard(context, "Verification code", code, sensitive = true)
 }
 
 private fun openMessageLink(
