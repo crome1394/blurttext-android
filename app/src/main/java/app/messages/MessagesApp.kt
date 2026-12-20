@@ -11,6 +11,7 @@ import app.messages.data.LocalStore
 import app.messages.data.MessagingRepository
 import app.messages.data.Persisted
 import app.messages.data.ScheduledMessage
+import app.messages.data.TrashedThread
 import app.messages.data.resolvedRibbon
 import app.messages.sms.MessageNotifier
 import app.messages.sms.MmsInbound
@@ -137,6 +138,20 @@ class MessagesApp : LanTextApp() {
                         body = item.body,
                     )
                 }
+
+            override val hasTrash: Boolean get() = true
+
+            override fun moveToTrash(threadId: String): Boolean {
+                val id = threadId.toLongOrNull() ?: return false
+                val now = System.currentTimeMillis()
+                runBlocking {
+                    local.update { state ->
+                        state.copy(trash = state.trash.filter { it.threadId != id } + TrashedThread(id, now))
+                    }
+                }
+                messaging.ping()
+                return true
+            }
 
             override fun restoreTrash(threadId: String) {
                 val id = threadId.toLongOrNull() ?: return
