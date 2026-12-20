@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.15
+
+- Tap a reaction on a message, on the phone or in the computer inbox, to see who left each one.
+- Emoji reactions sent as 👍 to “…” (and taken back as Removed 👍 from “…”) now land on the message they quote instead of showing as their own bubble, on the phone and in the computer inbox.
+
 ## 0.1.14
 
 - Groups list whoever started them first, in bold, with their photo, on the phone and in the computer inbox.

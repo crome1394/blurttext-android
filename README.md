@@ -31,6 +31,7 @@ Get `blurttext-<version>.apk` from **[Releases](https://github.com/crome1394/blu
 | **Messaging** | SMS, long SMS, and MMS (pictures, GIFs, video, voice) through Android's own message store; no carrier SDK |
 | **Groups** | A group stays in one thread, and a reply goes to everyone; whoever started it is listed first, in bold, with their photo |
 | **Inbox** | Swipe to delete or mark read/unread, with undo from Trash; pin, archive, search, filter; delete, archive, and block ask first; carrier voicemail setup texts stay hidden |
+| **Reactions** | Likes, hearts, and emoji reactions from iPhones and other phones show as a chip on the message they answer; tap or click the chip to see who reacted |
 | **Message details** | Copy a code, password, address, email, number, or link from a text, or select just part of it |
 | **Sending** | Multi-SIM, scheduled texts, attach a photo or your location |
 | **Blocking** | Block list and keyword filter |

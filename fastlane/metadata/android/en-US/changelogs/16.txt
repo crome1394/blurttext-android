@@ -1,0 +1,2 @@
+- Tap a reaction on a message to see who left it, on the phone and the computer.
+- Reactions sent as 👍 to “…” now land on the message they quote.
