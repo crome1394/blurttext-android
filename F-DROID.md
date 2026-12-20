@@ -38,9 +38,9 @@ build from a **clean clone of the tag**, and sign with **`scripts/sign-release.s
 | Release | Reproducible | Why |
 |---|---|---|
 | v0.1.4 and older | No | Built from a working tree that differed from the tag (`classes2.dex` and the baseline profile differ) and carry a v1 signature |
-| v0.1.5 to v0.1.14 | Yes | Clean-clone build signed with the release key passes `apksigcopier compare` against an independent rebuild (OpenJDK 21, Gradle 8.11.1, AGP 8.8.2) |
+| v0.1.5 to v0.1.15 | Yes | Clean-clone build signed with the release key passes `apksigcopier compare` against an independent rebuild (OpenJDK 21, Gradle 8.11.1, AGP 8.8.2) |
 
-v0.1.14 is the version to list. Every published APK from v0.1.5 on passes `scripts/verify-reproducible.sh`.
+v0.1.15 is the version to list. Every published APK from v0.1.5 on passes `scripts/verify-reproducible.sh`.
 
 ## Submitting
 
