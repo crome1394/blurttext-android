@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.14
+
+- Groups list whoever started them first, in bold, with their photo, on the phone and in the computer inbox.
+- Deleting, archiving, or blocking a conversation asks first, on the phone and in the computer inbox.
+- Computer inbox: Delete moves a conversation to the phone's Trash, with Undo, instead of erasing it.
+- Computer inbox: Archive and Block in the conversation's ⋮ menu and each row's ⋮ menu.
+- Visual voicemail setup texts from the carrier (such as AT&T's `GET?c=ATTV:…`) no longer show as a conversation.
+- Appearance: color palettes are outlined chips with light and dark swatches, as in the FreshRSS app; Wallpaper is a chip in that row instead of a separate switch, and Theme uses chips.
+- Computer inbox: an open tab reloads itself after the phone app updates.
+
 ## 0.1.13
 
 - Computer inbox: a group conversation is named for all its members, without your own number, instead of for whoever wrote last, and its header says how many people are in it.

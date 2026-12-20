@@ -1,0 +1,5 @@
+- Groups list whoever started them first, in bold, with their photo.
+- Delete, archive, and block ask first, on the phone and the computer.
+- Computer inbox: Delete goes to Trash with Undo; Archive and Block in the ⋮ menus.
+- Carrier voicemail setup texts no longer show as a conversation.
+- Appearance: palettes are outlined chips with light and dark swatches; Wallpaper is a chip.
