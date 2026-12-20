@@ -1,0 +1,3 @@
+- Schedule texts from the computer inbox with the clock in the message box.
+- Conversation date lines always show the year, on the phone and the computer.
+- Computer inbox: a ⋮ on each conversation (Pin, Mark as read, Delete) and squarer rows.

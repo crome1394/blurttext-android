@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.12
+
+- Schedule a text from the computer inbox: the clock in the message box offers later today, tonight, tomorrow morning, or any date and time. It uses the phone's own scheduler, so it shows under Scheduled on both and can be cancelled from either. Text only, as on the phone.
+- The date line in a conversation always shows the year, on the phone ("Wed, Dec 16, 2026, 3:04:07 PM") and in the computer inbox ("Wed, Dec 16, 2026").
+- Each conversation in the computer inbox has a ⋮ with the same options as right-click: Pin, Mark as read, and Delete.
+- Conversation rows in the computer inbox have squarer corners, like the phone's.
+
 ## 0.1.11
 
 - Switching conversations in the computer inbox is close to instant: recent conversations are kept in the browser tab's memory (never saved to disk) and the top of the inbox is fetched in the background, while the phone is still checked for changes each time.
