@@ -67,6 +67,8 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
@@ -637,9 +639,8 @@ private fun AppearancePage(
     val rows =
         listOf(
             visible(query, page, "Theme", "System", "Light", "Dark"),
-            visible(query, page, "Color palette", paletteNames),
+            visible(query, page, "Color palette", paletteNames, "Wallpaper", "Dynamic color"),
             visible(query, page, "App icon", "Launcher", "Original", "Black", "Cyan", "Green", "White"),
-            visible(query, page, "Dynamic color", "Wallpaper"),
             visible(query, page, "Alternating threads", "Shade every other"),
             visible(query, page, "Text size", "Small", "Normal", "Large", "Extra large"),
         )
@@ -650,16 +651,18 @@ private fun AppearancePage(
     LazyColumn(Modifier.fillMaxSize()) {
         if (rows[0]) {
             item {
-                Choice("Theme", listOf("system" to "System", "light" to "Light", "dark" to "Dark"), settings.theme) {
+                ChipChoice("Theme", listOf("system" to "System", "light" to "Light", "dark" to "Dark"), settings.theme) {
                     vm.update { state -> state.copy(theme = it) }
                 }
             }
         }
         if (rows[1]) {
             item {
-                ThemePalettePicker(settings) { id ->
-                    vm.update { it.copy(palette = id, dynamicColor = false) }
-                }
+                ThemePalettePicker(
+                    settings,
+                    onPick = { id -> vm.update { it.copy(palette = id, dynamicColor = false) } },
+                    onWallpaper = { vm.update { it.copy(dynamicColor = true) } },
+                )
             }
         }
         if (rows[2]) {
@@ -672,19 +675,6 @@ private fun AppearancePage(
         if (rows[3]) {
             item {
                 SettingsListItem(
-                    headlineContent = { Text("Dynamic color") },
-                    supportingContent = { Text("Wallpaper colors. Choosing a theme above turns this off.") },
-                    trailingContent = {
-                        AppSwitch(checked = settings.dynamicColor, onCheckedChange = { checked ->
-                            vm.update { it.copy(dynamicColor = checked) }
-                        })
-                    },
-                )
-            }
-        }
-        if (rows[4]) {
-            item {
-                SettingsListItem(
                     headlineContent = { Text("Alternating threads") },
                     supportingContent = { Text("Shade every other conversation so the rows are easier to separate.") },
                     trailingContent = {
@@ -695,7 +685,7 @@ private fun AppearancePage(
                 )
             }
         }
-        if (rows[5]) {
+        if (rows[4]) {
             item {
                 Choice(
                     "Text size",
@@ -1746,12 +1736,14 @@ private fun AppIconPicker(
 private fun ThemePalettePicker(
     settings: app.messages.data.Persisted,
     onPick: (String) -> Unit,
+    onWallpaper: () -> Unit,
 ) {
     val active = resolvedPalette(settings.palette)
     Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         Text("Color palette", style = MaterialTheme.typography.titleSmall)
         Text(
-            "Same palettes as the computer inbox. Light or dark follows the theme setting.",
+            "Same palettes as the computer inbox. Each has a light and a dark version, picked by the theme above. " +
+                "Wallpaper uses your phone's colors (Android 12+).",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1768,15 +1760,56 @@ private fun ThemePalettePicker(
                     leadingIcon = { PaletteSwatch(choice) },
                 )
             }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                FilterChip(
+                    selected = settings.dynamicColor,
+                    onClick = onWallpaper,
+                    label = { Text("Wallpaper") },
+                    leadingIcon = { WallpaperSwatch() },
+                )
+            }
+        }
+    }
+}
+
+/** Wallpaper's light and dark schemes, drawn like the palettes' swatches (Android 12+ only). */
+@Composable
+private fun WallpaperSwatch() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    val context = LocalContext.current
+    SwatchPair(listOf(dynamicLightColorScheme(context), dynamicDarkColorScheme(context)))
+}
+
+/** A row of options as chips, the selected one filled in. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChipChoice(
+    title: String,
+    options: List<Pair<String, String>>,
+    selected: String,
+    onSelect: (String) -> Unit,
+) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        FlowRow(
+            modifier = Modifier.padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            options.forEach { (value, label) ->
+                FilterChip(selected = value == selected, onClick = { onSelect(value) }, label = { Text(label) })
+            }
         }
     }
 }
 
 /** The palette's light and dark versions: each its page color, ringed, around its accent. */
 @Composable
-private fun PaletteSwatch(choice: ThemeChoice) {
+private fun PaletteSwatch(choice: ThemeChoice) = SwatchPair(listOf(choice.light, choice.dark))
+
+@Composable
+private fun SwatchPair(schemes: List<androidx.compose.material3.ColorScheme>) {
     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        for (scheme in listOf(choice.light, choice.dark)) {
+        for (scheme in schemes) {
             Box(
                 Modifier
                     .size(16.dp)
