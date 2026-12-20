@@ -1,0 +1,3 @@
+- Long-press a message for Select text, to copy just part of it, plus Copy (and Map, Call, Mail or Open) for each password, code, address, email, number and link in it.
+- Color palettes now match FreshRSS: Liquid, Ink, Deep ocean, Tokyo Night, Catppuccin, Nord, Gruvbox, Rosé Pine, Solarized and more.
+- The computer inbox looks like Google Messages for web.

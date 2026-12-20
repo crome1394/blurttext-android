@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.10
 
 - Long-press a message for Select text, to copy just part of it, and for a row per password, login code, street address, email, phone number, and link in it, each with Copy and, where it fits, Open in maps, Call, Send email, or Open. Codes and passwords are copied as sensitive, so Android 13+ hides them in the paste preview.
 - A house number or ZIP code near the word "password" is no longer offered as a login code; the bubble offers Copy password instead.
