@@ -1,0 +1,1 @@
+- Computer inbox: group conversations are named for all their members (not whoever wrote last), show each message's sender, and have a people icon.

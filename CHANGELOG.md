@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.13
+
+- Computer inbox: a group conversation is named for all its members, without your own number, instead of for whoever wrote last, and its header says how many people are in it.
+- Computer inbox: each received message in a group shows who sent it, and groups have a people icon.
+
 ## 0.1.12
 
 - Schedule a text from the computer inbox: the clock in the message box offers later today, tonight, tomorrow morning, or any date and time. It uses the phone's own scheduler, so it shows under Scheduled on both and can be cancelled from either. Text only, as on the phone.
