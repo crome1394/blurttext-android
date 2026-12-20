@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Long-press a message for Select text, to copy just part of it, and for a row per password, login code, street address, email, phone number, and link in it, each with Copy and, where it fits, Open in maps, Call, Send email, or Open. Codes and passwords are copied as sensitive, so Android 13+ hides them in the paste preview.
+- A house number or ZIP code near the word "password" is no longer offered as a login code; the bubble offers Copy password instead.
+- Color palettes are the FreshRSS Android ones: Liquid amber, Liquid glass, Liquid ice, Ink, Solid dark, Deep ocean, Tokyo Night (the new default), Catppuccin, Nord, Gruvbox, Rosé Pine, and Solarized. Your earlier palette moves to the nearest new one. Wallpaper colors are still a separate switch.
+- The computer inbox looks like Google Messages for web, with rarely used buttons tucked into ⋮ menus, and a long last message no longer runs past the edge of its conversation in the list.
+
 ## 0.1.9
 
 - Texting a number from another app works again. Tapping the message button in a phone app (or any smsto: link) opened BlurtText, which then closed at once: reading a message body from a link like smsto:5550100 crashed it.
