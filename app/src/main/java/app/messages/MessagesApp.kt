@@ -10,6 +10,7 @@ import app.lantext.sms.DesktopTrash
 import app.messages.data.LocalStore
 import app.messages.data.MessagingRepository
 import app.messages.data.Persisted
+import app.messages.data.ScheduledMessage
 import app.messages.data.resolvedRibbon
 import app.messages.sms.MessageNotifier
 import app.messages.sms.MmsInbound
@@ -21,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import java.util.UUID
 
 class MessagesApp : LanTextApp() {
     init {
@@ -158,6 +160,28 @@ class MessagesApp : LanTextApp() {
                     local.update { state -> state.copy(scheduled = state.scheduled.filter { it.id != id }) }
                 }
                 ScheduleController.cancel(this@MessagesApp, id)
+            }
+
+            override val canSchedule: Boolean get() = true
+
+            override fun schedule(
+                recipients: List<String>,
+                body: String,
+                sendAt: Long,
+                subscriptionId: Int?,
+            ): String? {
+                if (recipients.isEmpty() || body.isBlank() || sendAt <= System.currentTimeMillis()) return null
+                val item =
+                    ScheduledMessage(
+                        id = UUID.randomUUID().toString(),
+                        addresses = recipients,
+                        body = body.trim(),
+                        sendAt = sendAt,
+                        subscriptionId = subscriptionId,
+                    )
+                runBlocking { local.update { state -> state.copy(scheduled = state.scheduled + item) } }
+                ScheduleController.arm(this@MessagesApp, item)
+                return item.id
             }
 
             override fun archived(): List<String> = local.snapshot.archived.map { it.toString() }
