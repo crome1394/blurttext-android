@@ -400,7 +400,7 @@ class MessageLogicTest {
     @Test
     fun newInstallMatchesThePhoneLayout() {
         val fresh = Persisted()
-        assertEquals("ocean", fresh.palette)
+        assertEquals("tokyo_night", fresh.palette)
         assertEquals("cyan", fresh.launcherIcon)
         assertEquals("system", fresh.theme)
         assertFalse(fresh.dynamicColor)

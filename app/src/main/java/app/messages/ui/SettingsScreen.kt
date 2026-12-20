@@ -372,7 +372,7 @@ private val tabSearchWords =
             "group conversations read unread received date sms mms pinned delete trash permanently",
         "theme system light dark color palette dynamic wallpaper alternating threads text size small normal large extra " +
             "app icon launcher original black cyan dark blue dark purple dark red green light blue orange purple red white " +
-            "yellow fern ocean dusk ember slate sakura meadow nord contrast",
+            "yellow liquid amber glass ice ink solid dark deep ocean tokyo night catppuccin nord gruvbox rose pine solarized",
         "enter key sends delivery reports exact alarms scheduled",
         "default sim carrier indicator sent received name number time message type sms mms system",
         "show message text lock screen notification",
@@ -1764,7 +1764,7 @@ private fun ThemePalettePicker(
                                 .size(14.dp)
                                 .clip(CircleShape)
                                 .background(choice.swatch)
-                                // An outline keeps dark swatches (Slate, Contrast) visible on a dark page.
+                                // An outline keeps dark swatches visible on a dark page.
                                 .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
                         )
                         Text(if (selected) "  ● ${choice.label}" else "  ${choice.label}")

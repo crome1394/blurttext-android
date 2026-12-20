@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.lantext.theme.Palettes
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -38,7 +39,7 @@ data class Persisted(
     val deliveryReports: Boolean = false,
     val notificationPreview: Boolean = true,
     val fontScale: Float = 1f,
-    val palette: String = "ocean",
+    val palette: String = Palettes.DEFAULT,
     val launcherIcon: String = "cyan",
     val searchAtBottom: Boolean = true,
     val stripedInbox: Boolean = true,
