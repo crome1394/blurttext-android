@@ -1448,7 +1448,18 @@ class MessagingRepository(
                     } else {
                         addresses = external
                     }
+                    val starterAddress = if (addresses.size > 1) groupStarter(id) else null
+                    addresses = starterFirst(addresses, starterAddress)
                     val labels = addresses.map { display(names, it, region) }
+                    val starterLabel =
+                        starterAddress
+                            ?.takeIf {
+                                it.isNotEmpty() &&
+                                    sameAddress(
+                                        it,
+                                        addresses.first(),
+                                    )
+                            }?.let { labels.first() }
                     val draftText = persisted.drafts[draftKey(id)].orEmpty()
                     val attachmentPath = persisted.attachments[draftKey(id)]?.takeIf { File(it).isFile }
                     val draft =
@@ -1468,6 +1479,7 @@ class MessagingRepository(
                             threadId = id,
                             addresses = addresses,
                             title = formatThreadTitle(labels),
+                            starter = starterLabel,
                             snippet = inboxSnippet(rawSnippet, hasAttachment, latest.body, latest.media),
                             timestamp = if (dateIndex >= 0) cursor.getLong(dateIndex) else 0L,
                             unread = unread[id] ?: 0,
@@ -1694,6 +1706,49 @@ class MessagingRepository(
         }.getOrElse {
             null
         }
+
+    private val starterCache = java.util.concurrent.ConcurrentHashMap<Long, String>()
+
+    /**
+     * Who sent a group's first message: an address, "" when this phone sent it, or null
+     * when unknown. Kept per thread, since a thread's first message does not change.
+     */
+    private fun groupStarter(threadId: Long): String? {
+        starterCache[threadId]?.let { return it }
+        val found =
+            attempt {
+                context.contentResolver
+                    .query(
+                        Telephony.Mms.CONTENT_URI,
+                        arrayOf(Telephony.Mms._ID, Telephony.Mms.MESSAGE_BOX, Telephony.Mms.MESSAGE_TYPE),
+                        "${Telephony.Mms.THREAD_ID}=? AND ${Telephony.Mms.MESSAGE_BOX}!=?",
+                        arrayOf(threadId.toString(), Telephony.Mms.MESSAGE_BOX_DRAFTS.toString()),
+                        "${Telephony.Mms.DATE} ASC",
+                    )?.use { cursor ->
+                        var result: String? = null
+                        while (cursor.moveToNext()) {
+                            // A download notice is not a message anyone wrote.
+                            if (cursor.getInt(2) == PduHeaders.MESSAGE_TYPE_NOTIFICATION_IND) continue
+                            val box = cursor.getInt(1)
+                            result = if (box == Telephony.Mms.MESSAGE_BOX_INBOX) mmsSender(cursor.getLong(0), box) else ""
+                            break
+                        }
+                        result
+                    }
+            }.getOrNull()
+        if (found != null) starterCache[threadId] = found
+        return found
+    }
+
+    private fun starterFirst(
+        addresses: List<String>,
+        starter: String?,
+    ): List<String> {
+        if (starter.isNullOrBlank()) return addresses
+        val index = addresses.indexOfFirst { sameAddress(it, starter) }
+        if (index <= 0) return addresses
+        return listOf(addresses[index]) + addresses.filterIndexed { i, _ -> i != index }
+    }
 
     private fun mmsSender(
         mmsId: Long,

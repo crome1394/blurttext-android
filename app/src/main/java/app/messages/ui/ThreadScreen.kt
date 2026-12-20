@@ -580,7 +580,7 @@ fun ThreadScreen(
                     .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 4.dp),
             ) {
                 Text(
-                    threadTitle,
+                    starterTitle(threadTitle, conversation?.starter),
                     style = MaterialTheme.typography.headlineSmall,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

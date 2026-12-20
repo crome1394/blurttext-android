@@ -14,6 +14,8 @@ data class Conversation(
     val draft: String,
     val photoUri: String?,
     val latestMms: Boolean = false,
+    /** In a group, the label of whoever sent its first message; it leads [title]. Null when you started it or it is unknown. */
+    val starter: String? = null,
 )
 
 data class PartRef(
