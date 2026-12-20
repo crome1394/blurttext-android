@@ -1697,6 +1697,36 @@ private fun Composer(
     }
 }
 
+/** Who left each reaction on a message, the way a project lists who starred it. */
+@Composable
+private fun ReactionPeopleDialog(
+    marks: List<BubbleReaction>,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Reactions") },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                marks.forEach { mark ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        Text(mark.symbol, style = MaterialTheme.typography.titleLarge, modifier = Modifier.width(40.dp))
+                        Column(Modifier.padding(top = 2.dp)) {
+                            mark.names.distinct().forEach { name ->
+                                Text(name, style = MaterialTheme.typography.bodyLarge)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
+
 @Composable
 private fun TapbackRow(
     marks: List<BubbleReaction>,
@@ -1884,7 +1914,10 @@ private fun MessageBubble(
                 }
             }
             if (reactions.isNotEmpty()) {
+                var showWho by remember { mutableStateOf(false) }
+                // Tap the chip to see who left each reaction.
                 Surface(
+                    onClick = { showWho = true },
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.surface,
                     shadowElevation = 2.dp,
@@ -1892,7 +1925,7 @@ private fun MessageBubble(
                         Modifier
                             .align(if (message.incoming) Alignment.BottomEnd else Alignment.BottomStart)
                             .offset(y = 10.dp)
-                            .semantics { contentDescription = reactionDescription(reactions) },
+                            .semantics { contentDescription = reactionDescription(reactions) + ". Double tap to see who." },
                 ) {
                     Text(
                         reactions.joinToString("  ") { mark ->
@@ -1902,6 +1935,7 @@ private fun MessageBubble(
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
+                if (showWho) ReactionPeopleDialog(reactions) { showWho = false }
             }
         }
         if (reactions.isNotEmpty()) Spacer(Modifier.height(12.dp))
