@@ -25,7 +25,7 @@ Older phones keep everything else.
 | --- | --- |
 | Animated GIFs in a thread | Android 9. Android 8 shows a still frame. |
 | In-app default-SMS prompt | Android 10 uses the system role. Android 8 and 9 use the older default-SMS screen. |
-| Dynamic wallpaper color | Android 12 |
+| Wallpaper colors (the Wallpaper palette chip) | Android 12 |
 | Exact-alarm permission screen | Android 12 |
 | System photo picker | Android 13. Older versions use the document picker. |
 | Local-network permission for the computer inbox | Android 17 |

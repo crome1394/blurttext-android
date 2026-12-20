@@ -29,12 +29,13 @@ Get `blurttext-<version>.apk` from **[Releases](https://github.com/crome1394/blu
 | | |
 |---|---|
 | **Messaging** | SMS, long SMS, and MMS (pictures, GIFs, video, voice) through Android's own message store; no carrier SDK |
-| **Groups** | A group stays in one thread, and a reply goes to everyone |
-| **Inbox** | Swipe to delete or mark read/unread, with undo from Trash; pin, archive, search, filter |
+| **Groups** | A group stays in one thread, and a reply goes to everyone; whoever started it is listed first, in bold, with their photo |
+| **Inbox** | Swipe to delete or mark read/unread, with undo from Trash; pin, archive, search, filter; delete, archive, and block ask first; carrier voicemail setup texts stay hidden |
+| **Message details** | Copy a code, password, address, email, number, or link from a text, or select just part of it |
 | **Sending** | Multi-SIM, scheduled texts, attach a photo or your location |
 | **Blocking** | Block list and keyword filter |
-| **Look** | Nine color palettes in light and dark, each checked for readable contrast; twelve app icon colors, also used in recent apps and notifications; text size |
-| **Computer inbox** | Browser inbox on allowed Wi-Fi networks, paired by PIN or QR; stops when the phone leaves |
+| **Look** | Twelve color palettes in light and dark, shared with the FreshRSS app and the computer inbox, plus wallpaper colors; twelve app icon colors, also used in recent apps and notifications; text size |
+| **Computer inbox** | A browser inbox in the style of Google Messages for web, on allowed Wi-Fi networks, paired by PIN or QR; schedule texts, archive, block, and delete to Trash from the computer; stops when the phone leaves |
 | **GIFs** | Optional KLIPY search when you save your own key |
 | **Backup** | One ZIP with every text, picture message, and attachment; restore on any phone, skipping what is already there |
 | **Permissions** | Settings → Permissions shows each permission, why it is needed, and a button to allow it |
