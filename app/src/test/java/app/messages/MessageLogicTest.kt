@@ -621,6 +621,29 @@ class MessageLogicTest {
     }
 
     @Test
+    fun shortEmojiReactionFoldsOntoItsMessage() {
+        val first =
+            sample(1, "I had my first day by myself yesterday.  It took me almost double the time.", 1_000, true)
+                .copy(senderName = "Sam Example")
+        val thumbs =
+            sample(2, "\uD83D\uDC4D to \u201cI had my first day by myself yesterday.  It took me almost double the time.\u201d", 2_000, true)
+                .copy(senderName = "Alex Example")
+        val laid = reactionLayout(listOf(first, thumbs))
+        assertTrue(thumbs.key in laid.hiddenKeys)
+        val mark = laid.byKey[first.key]!!.single()
+        assertEquals("\uD83D\uDC4D", mark.symbol)
+        assertEquals(listOf("Alex Example"), mark.names)
+        val undo =
+            sample(3, "Removed \uD83D\uDC4D from \u201cI had my first day by myself yesterday.  It took me almost double the time.\u201d", 3_000, true)
+                .copy(senderName = "Alex Example")
+        val cleared = reactionLayout(listOf(first, thumbs, undo))
+        assertTrue(laidOutEmpty(cleared, first.key))
+        // Ordinary sentences that happen to look alike stay messages.
+        val plain = sample(4, "Off to \u201cthe shop\u201d", 4_000, true)
+        assertTrue(plain.key !in reactionLayout(listOf(first, plain)).hiddenKeys)
+    }
+
+    @Test
     fun sentTapbackLandsOnThePillAsYou() {
         val love = tapbackSymbols.first { it.label == "Love" }
         val original = sample(1, "Will do =)", 1_000, true).copy(senderName = "Alex Example")

@@ -88,6 +88,13 @@ private val emojiTapback =
         RegexOption.DOT_MATCHES_ALL,
     )
 
+/** Some phones send an emoji reaction as 👍 to “…”, and take it back as Removed 👍 from “…”. */
+private val shortEmojiTapback =
+    Regex(
+        """^(Removed\s+)?([^\p{L}\p{N}\s“”"]{1,12})\s+(to|from)\s+[“"](.+)[”"]\s*\.?\s*$""",
+        RegexOption.DOT_MATCHES_ALL,
+    )
+
 private val bareTapback =
     Regex(
         """^(Removed a heart from|Removed a like from|Removed a dislike from|Removed a laugh from|Removed an exclamation from|Removed a question from|Laughed at|Emphasized|Questioned|Disliked|Loved|Liked)\s+(an image|a photo|a picture|a gif|a video|a movie|an audio message|a voice message|an attachment)\s*\.?\s*$""",
@@ -188,6 +195,15 @@ private fun parseTapback(body: String): Tapback? {
         val quote = emoji.groupValues[2].trim()
         return Tapback("custom", symbol, false, quote, mediaHint(quote))
     }
+    val short = shortEmojiTapback.matchEntire(text)
+    if (short != null) {
+        val removal = short.groupValues[1].isNotEmpty()
+        // "to" adds a reaction and "Removed … from" takes it back; any other mix is ordinary text.
+        if (removal == (short.groupValues[3] == "from")) {
+            val quote = short.groupValues[4].trim()
+            return Tapback(kindForSymbol(short.groupValues[2]), short.groupValues[2], removal, quote, mediaHint(quote))
+        }
+    }
     val bare = bareTapback.matchEntire(text) ?: return null
     val verb = bare.groupValues[1]
     val phrase = bare.groupValues[2]
@@ -206,6 +222,12 @@ private fun kindOf(verb: String): Pair<String, String> {
         else -> "like" to "👍"
     }
 }
+
+private fun kindForSymbol(symbol: String): String =
+    tapbackSymbols
+        .firstOrNull { it.symbol == symbol }
+        ?.let { kindOf(it.verb).first }
+        ?: "custom"
 
 private fun mediaHint(phrase: String): MediaHint? {
     val p =
