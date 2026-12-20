@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -1754,22 +1755,42 @@ private fun ThemePalettePicker(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(
+            modifier = Modifier.padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             ThemeChoices.forEach { choice ->
-                val selected = !settings.dynamicColor && choice.id == active
-                TextButton(onClick = { onPick(choice.id) }) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier
-                                .size(14.dp)
-                                .clip(CircleShape)
-                                .background(choice.swatch)
-                                // An outline keeps dark swatches visible on a dark page.
-                                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-                        )
-                        Text(if (selected) "  ● ${choice.label}" else "  ${choice.label}")
-                    }
-                }
+                // Outlined chips with a light and a dark swatch, as in the FreshRSS app.
+                FilterChip(
+                    selected = !settings.dynamicColor && choice.id == active,
+                    onClick = { onPick(choice.id) },
+                    label = { Text(choice.label) },
+                    leadingIcon = { PaletteSwatch(choice) },
+                )
+            }
+        }
+    }
+}
+
+/** The palette's light and dark versions: each its page color, ringed, around its accent. */
+@Composable
+private fun PaletteSwatch(choice: ThemeChoice) {
+    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        for (scheme in listOf(choice.light, choice.dark)) {
+            Box(
+                Modifier
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(scheme.background)
+                    .border(1.dp, scheme.outline, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(scheme.primary),
+                )
             }
         }
     }
