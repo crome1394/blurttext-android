@@ -22,6 +22,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import app.lantext.LanTextApp
+import app.lantext.sms.MMS_NOT_NOTICE
 import app.lantext.sms.displayMime
 import app.lantext.sms.echoStoredTimestamp
 import app.lantext.sms.isVisualVoicemailCommand
@@ -410,6 +411,7 @@ class MessagingRepository(
     fun deleteThreads(ids: Collection<Long>) {
         for (id in ids) {
             context.contentResolver.delete(conversationUri(id), null, null)
+            MessageNotifier.cancel(context, id)
         }
         ping()
     }
@@ -1833,7 +1835,7 @@ class MessagingRepository(
             .query(
                 Telephony.Mms.CONTENT_URI,
                 arrayOf(Telephony.Mms._ID, Telephony.Mms.DATE),
-                "${Telephony.Mms.THREAD_ID}=? AND ${Telephony.Mms.MESSAGE_BOX}=?",
+                "${Telephony.Mms.THREAD_ID}=? AND ${Telephony.Mms.MESSAGE_BOX}=? AND $MMS_NOT_NOTICE",
                 arrayOf(threadId.toString(), Telephony.Mms.MESSAGE_BOX_INBOX.toString()),
                 "${Telephony.Mms.DATE} DESC",
             )?.use { cursor ->
@@ -1874,7 +1876,7 @@ class MessagingRepository(
         add(
             Telephony.Mms.CONTENT_URI,
             Telephony.Mms.THREAD_ID,
-            "${Telephony.Mms.MESSAGE_BOX}=${Telephony.Mms.MESSAGE_BOX_INBOX} AND ${Telephony.Mms.READ}=0",
+            "${Telephony.Mms.MESSAGE_BOX}=${Telephony.Mms.MESSAGE_BOX_INBOX} AND ${Telephony.Mms.READ}=0 AND $MMS_NOT_NOTICE",
         )
         return counts
     }

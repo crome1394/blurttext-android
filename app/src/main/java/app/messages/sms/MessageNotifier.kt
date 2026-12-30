@@ -37,7 +37,7 @@ object MessageNotifier {
         body: String,
         whenMs: Long,
     ) {
-        if (threadId > 0 && ActiveThread.id == threadId) {
+        if (threadId > 0 && ActiveThread.visibleId == threadId) {
             MessagesApp.from(context).messaging.markRead(threadId)
             return
         }

@@ -158,6 +158,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.messages.data.ChatMessage
 import app.messages.data.Delivery
@@ -294,6 +295,10 @@ fun ThreadScreen(
             vm.saveComposer(draftKey(threadId), latestText, latestAttachment)
             vm.clearActiveThread()
         }
+    }
+    LifecycleStartEffect(threadId) {
+        vm.threadShown(threadId)
+        onStopOrDispose { vm.threadLeft(threadId) }
     }
     LaunchedEffect(listState, threadId) {
         var dragged = false

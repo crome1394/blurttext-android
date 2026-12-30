@@ -17,8 +17,23 @@ object SmsRole {
 }
 
 object ActiveThread {
+    /** The conversation that is open, even while the app is in the background. Trash leaves it alone. */
     @Volatile
     var id: Long = -1L
+
+    /** The conversation the user can see right now. A text for it needs no notification. */
+    @Volatile
+    var visibleId: Long = -1L
+        private set
+
+    fun shown(threadId: Long) {
+        visibleId = threadId
+    }
+
+    /** Ignored when another conversation has already taken the screen. */
+    fun left(threadId: Long) {
+        if (visibleId == threadId) visibleId = -1L
+    }
 }
 
 object IncomingDedup {

@@ -218,6 +218,8 @@ class MmsDownloadReceiver : BroadcastReceiver() {
                                     text,
                                     System.currentTimeMillis(),
                                 )
+                            } else {
+                                app.messaging.markRead(threadId)
                             }
                         } else if (!quiet) {
                             MessageNotifier.simple(context, "Picture message", "The picture downloaded, but it could not be opened.")
