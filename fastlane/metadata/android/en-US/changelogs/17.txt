@@ -1,0 +1,4 @@
+- The computer inbox reconnects by itself after Wi-Fi drops, address changes, and app updates.
+- The new-message dot no longer shows when there is nothing new.
+- Reading a conversation on the computer clears its notification on the phone.
+- A text for a conversation left open in the background now notifies you.

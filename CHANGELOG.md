@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.16
 
 - Computer inbox: it comes back by itself after the phone's Wi-Fi drops for a few seconds, after the phone's address changes, and after BlurtText updates. Before, it stayed on Reconnect, and a short drop could also keep the phone's processor busy. If Android stops it, opening BlurtText starts it again; you no longer have to open its page.
 - The new-message dot on the app icon no longer appears just because the computer inbox is running.
