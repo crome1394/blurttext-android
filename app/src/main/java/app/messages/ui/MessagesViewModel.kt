@@ -345,8 +345,15 @@ class MessagesViewModel(
 
     fun setActiveThread(threadId: Long) {
         ActiveThread.id = threadId
+    }
+
+    /** Runs when a conversation appears, including when the app comes back to it. */
+    fun threadShown(threadId: Long) {
+        ActiveThread.shown(threadId)
         if (threadId > 0) markRead(setOf(threadId), quiet = true)
     }
+
+    fun threadLeft(threadId: Long) = ActiveThread.left(threadId)
 
     fun clearActiveThread() {
         ActiveThread.id = -1L
@@ -798,6 +805,7 @@ class MessagesViewModel(
                         val kept = state.trash.filter { it.threadId !in ids }
                         state.copy(trash = kept + ids.map { TrashedThread(it, now) })
                     }
+                    ids.forEach { MessageNotifier.cancel(getApplication(), it) }
                     val result =
                         snackbar.showSnackbar(
                             message = if (ids.size == 1) "Moved to Trash" else "${ids.size} conversations moved to Trash",

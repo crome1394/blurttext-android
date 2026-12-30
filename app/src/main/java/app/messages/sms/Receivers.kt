@@ -218,6 +218,8 @@ class MmsDownloadReceiver : BroadcastReceiver() {
                                     text,
                                     System.currentTimeMillis(),
                                 )
+                            } else {
+                                app.messaging.markRead(threadId)
                             }
                         } else if (!quiet) {
                             MessageNotifier.simple(context, "Picture message", "The picture downloaded, but it could not be opened.")
@@ -356,7 +358,13 @@ class ScheduleAlarmReceiver : BroadcastReceiver() {
                     app.messaging.send(item.addresses, item.body, null, item.subscriptionId)
                     app.local.update { state -> state.copy(scheduled = state.scheduled.filter { it.id != id }) }
                     val shown = if (app.local.snapshot.notificationPreview) item.body.ifBlank { "Sent" } else "Sent"
-                    MessageNotifier.simple(context, "Scheduled message sent", shown, MessageNotifier.statusId(item.id))
+                    MessageNotifier.simple(
+                        context,
+                        "Scheduled message sent",
+                        shown,
+                        MessageNotifier.statusId(item.id),
+                        MessageNotifier.CHANNEL_SENT,
+                    )
                 }.onFailure { t ->
                     Log.e("Messages", "Scheduled send failed", t)
                     app.local.update { state ->

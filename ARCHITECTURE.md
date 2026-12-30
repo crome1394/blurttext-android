@@ -47,7 +47,11 @@ This phone's own number is removed from a group send. A message that has no othe
 
 ## Receiving
 
-SMS arrives at `SmsDeliverReceiver`, is written to the inbox, and posts a notification unless the sender is blocked or the body matches a blocked keyword.
+SMS arrives at `SmsDeliverReceiver`, is written to the inbox, and posts a notification unless the sender is blocked or the body matches a blocked keyword. A text for the conversation on screen is marked read instead. `ActiveThread.visibleId` is that conversation and clears when the app leaves the screen; `ActiveThread.id` is the open one, which Trash cleanup leaves alone even in the background.
+
+New messages and failures use the `messages` notification channel, the only one here that puts a dot on the app icon for a text. "Scheduled message sent" uses `sent`, and the computer inbox's ongoing notification uses `gateway_status`; both have the dot off. Android fixes a channel's dot setting when the channel is first created, so changing it needs a new channel id.
+
+A picture message's download notice (`m_type` 130) is never counted as unread, because no conversation shows it.
 
 MMS arrives as a WAP push at `MmsWapPushReceiver`:
 
@@ -73,7 +77,9 @@ There is no divider between rows. A contact photo stays in the avatar.
 
 ## Computer inbox
 
-The computer inbox is part of BlurtText. It binds on an allowed Wi-Fi network and serves the browser UI, which is also labeled BlurtText. The address is `https://blurttext.local` and the port (8743 unless it was changed). The numeric address on the phone still works. A new name issues a new certificate, so the browser warning appears again. The inbox list uses the phone's Group conversations setting. Each conversation lists every member of its thread, so a group shows as a group. A reply from the browser goes to the thread's members, and every browser send goes through `PhoneDesktop.send` into `MessagingRepository.sendBytes` and `SendPipeline`, the composer's own path: a group gets one MMS and this phone's number is left out. Archive and unarchive from the browser use the same archived list as the phone (`PhoneDesktop.archived` and `setArchived`). Delete from the browser moves the thread to the phone's Trash (`PhoneDesktop.moveToTrash`), and Schedule send creates the same `ScheduledMessage` and alarm as the phone's composer (`PhoneDesktop.schedule`). `PhoneDesktop.ownNumbers` passes this phone's numbers so a group's name leaves them out. Both the phone and the browser list a group's starter (the sender of its oldest picture message that is not a download notice) first. The phone must be the default SMS app before it can write messages.
+The computer inbox is part of BlurtText. It binds on an allowed Wi-Fi network and serves the browser UI, which is also labeled BlurtText. The address is `https://blurttext.local` and the port (8743 unless it was changed). The numeric address on the phone still works. A new name issues a new certificate, so the browser warning appears again. The inbox list uses the phone's Group conversations setting. Each conversation lists every member of its thread, so a group shows as a group. A reply from the browser goes to the thread's members, and every browser send goes through `PhoneDesktop.send` into `MessagingRepository.sendBytes` and `SendPipeline`, the composer's own path: a group gets one MMS and this phone's number is left out. Archive and unarchive from the browser use the same archived list as the phone (`PhoneDesktop.archived` and `setArchived`). Delete from the browser moves the thread to the phone's Trash (`PhoneDesktop.moveToTrash`), and Schedule send creates the same `ScheduledMessage` and alarm as the phone's composer (`PhoneDesktop.schedule`). `PhoneDesktop.ownNumbers` passes this phone's numbers so a group's name leaves them out. Both the phone and the browser list a group's starter (the sender of its oldest picture message that is not a download notice) first. The phone must be the default SMS app before it can write messages. Reading a conversation in the browser clears its phone notification through `PhoneDesktop.conversationRead`.
+
+`GatewayService` keeps the server running, and `GatewayController` decides when it may listen. When Wi-Fi drops, Android destroys the listening socket without closing it in Java, so `TlsAcceptServerSocket` treats a failed `accept()` as lost and the controller opens a new one. A failed start is retried a few times. The controller also checks again when a screen of the app opens (`ResumeCheck`), and `BootReceiver` starts the inbox after a restart or an app update.
 
 ## Build
 

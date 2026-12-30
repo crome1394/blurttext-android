@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Computer inbox: it comes back by itself after the phone's Wi-Fi drops for a few seconds, after the phone's address changes, and after BlurtText updates. Before, it stayed on Reconnect, and a short drop could also keep the phone's processor busy. If Android stops it, opening BlurtText starts it again; you no longer have to open its page.
+- The new-message dot on the app icon no longer appears just because the computer inbox is running.
+- Reading or deleting a conversation on the computer clears its notification on the phone, and moving one to Trash on the phone clears it too.
+- A text for a conversation you left open now notifies you when the app is in the background, instead of being marked read unseen.
+- The "Scheduled message sent" notification no longer puts a dot on the app icon.
+- A picture message that never downloaded no longer shows as unread.
+- Picture messages with a blocked keyword are marked read, as texts already were.
+
 ## 0.1.15
 
 - Tap a reaction on a message, on the phone or in the computer inbox, to see who left each one.

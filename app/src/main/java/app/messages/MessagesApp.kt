@@ -141,6 +141,10 @@ class MessagesApp : LanTextApp() {
 
             override val hasTrash: Boolean get() = true
 
+            override fun conversationRead(threadId: String) {
+                threadId.toLongOrNull()?.let { MessageNotifier.cancel(this@MessagesApp, it) }
+            }
+
             override fun moveToTrash(threadId: String): Boolean {
                 val id = threadId.toLongOrNull() ?: return false
                 val now = System.currentTimeMillis()
@@ -149,6 +153,7 @@ class MessagesApp : LanTextApp() {
                         state.copy(trash = state.trash.filter { it.threadId != id } + TrashedThread(id, now))
                     }
                 }
+                MessageNotifier.cancel(this@MessagesApp, id)
                 messaging.ping()
                 return true
             }
