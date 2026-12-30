@@ -14,7 +14,7 @@ Layouts are in density-independent pixels. Rows, settings, and the action ribbon
 
 | Problem | What to do |
 | --- | --- |
-| The computer inbox stops after a Wi-Fi change | Android 12 and later refuse to start it from the background. It starts again when you open BlurtText. **Settings → Permissions → Background use** lets it start by itself. |
+| The computer inbox stays on Reconnect | It returns by itself after a Wi-Fi drop or an app update. If the phone stopped it, Android 12 and later can refuse to start it from the background, and it starts again when you open BlurtText. **Settings → Permissions → Background use** lets it start by itself. |
 | The Wi-Fi name is hidden, so no network can be allowed | Allow **Precise** location (Approximate is not enough) and turn on Location. The computer inbox page shows a button for whichever is missing. |
 
 ## Features that need a newer Android
@@ -40,12 +40,12 @@ Older phones keep everything else.
 | Contacts | Show names instead of numbers, and save a number from a thread |
 | Phone state, phone numbers | SIM choice, and this phone's number so it is left out of group replies |
 | Camera | Take a picture to attach |
-| Notifications | New-message alerts and the computer-inbox pairing prompt |
+| Notifications | New-message alerts, scheduled-send results, the computer inbox's status, and its pairing prompt |
 | Location, Nearby devices | Android hides the Wi-Fi name without them; the name is compared with your allowlist on the phone. Choose Precise: with Approximate, Android still hides it. Location is also read when you choose to share your location in a message. |
 | Local network (Android 17+) | Lets a computer on your Wi-Fi open the inbox |
 | Internet, foreground service, Wi-Fi multicast | The computer-inbox server and the `blurttext.local` name |
 | Exact alarms | Scheduled texts |
-| Background use (battery optimization off) | Optional. Lets the computer inbox start by itself after a Wi-Fi change. |
+| Background use (battery optimization off) | Optional. Lets the computer inbox start by itself if Android stopped it. |
 
 ## App icon
 
