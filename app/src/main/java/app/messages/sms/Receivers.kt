@@ -358,7 +358,13 @@ class ScheduleAlarmReceiver : BroadcastReceiver() {
                     app.messaging.send(item.addresses, item.body, null, item.subscriptionId)
                     app.local.update { state -> state.copy(scheduled = state.scheduled.filter { it.id != id }) }
                     val shown = if (app.local.snapshot.notificationPreview) item.body.ifBlank { "Sent" } else "Sent"
-                    MessageNotifier.simple(context, "Scheduled message sent", shown, MessageNotifier.statusId(item.id))
+                    MessageNotifier.simple(
+                        context,
+                        "Scheduled message sent",
+                        shown,
+                        MessageNotifier.statusId(item.id),
+                        MessageNotifier.CHANNEL_SENT,
+                    )
                 }.onFailure { t ->
                     Log.e("Messages", "Scheduled send failed", t)
                     app.local.update { state ->

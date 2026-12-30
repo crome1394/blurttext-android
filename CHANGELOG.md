@@ -6,6 +6,7 @@
 - The new-message dot on the app icon no longer appears just because the computer inbox is running.
 - Reading or deleting a conversation on the computer clears its notification on the phone, and moving one to Trash on the phone clears it too.
 - A text for a conversation you left open now notifies you when the app is in the background, instead of being marked read unseen.
+- The "Scheduled message sent" notification no longer puts a dot on the app icon.
 - A picture message that never downloaded no longer shows as unread.
 - Picture messages with a blocked keyword are marked read, as texts already were.
 

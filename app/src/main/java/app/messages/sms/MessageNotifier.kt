@@ -16,6 +16,9 @@ import app.messages.ui.LauncherIcons
 
 object MessageNotifier {
     const val CHANNEL = "messages"
+
+    /** Confirmations of something the user did. Nothing here is new, so it puts no dot on the app icon. */
+    const val CHANNEL_SENT = "sent"
     const val KEY_REPLY = "reply"
     const val EXTRA_THREAD = "threadId"
     const val EXTRA_ADDRESS = "address"
@@ -27,6 +30,13 @@ object MessageNotifier {
                 description = "New texts and picture messages"
             }
         manager.createNotificationChannel(channel)
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_SENT,
+                context.getString(R.string.notification_channel_sent),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply { setShowBadge(false) },
+        )
     }
 
     fun notifyIncoming(
@@ -126,11 +136,12 @@ object MessageNotifier {
         title: String,
         body: String,
         notificationId: Int = 3,
+        channel: String = CHANNEL,
     ) {
         ensureChannel(context)
         val notification =
             NotificationCompat
-                .Builder(context, CHANNEL)
+                .Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_stat_message)
                 .setColor(accent(context))
                 .setContentTitle(title)
